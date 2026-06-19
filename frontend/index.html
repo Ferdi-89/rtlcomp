@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus SDR - Web Console</title>
+    <meta name="description" content="Konsol Web RTL-SDR Premium untuk visualisasi spektrum radio real-time.">
+    <!-- Google Fonts: Outfit & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Style Sheets -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">📡</div>
+                <div class="logo-text">
+                    <h1>NEXUS<span>SDR</span></h1>
+                    <p>Web Console Interface</p>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <div id="statusDot" class="status-dot disconnected"></div>
+                <span id="statusText">Terputus</span>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="app-main">
+            <!-- Sidebar Controls -->
+            <section class="control-panel panel-glass">
+                <h2>Kontrol Receiver</h2>
+                
+                <!-- Connection Settings -->
+                <div class="control-group">
+                    <label for="backendUrl">Alamat Backend API</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="backendUrl" value="localhost:8000" placeholder="localhost:8000">
+                        <button id="connectBtn" class="btn btn-primary">Hubungkan</button>
+                    </div>
+                </div>
+
+                <!-- Frequency Control -->
+                <div class="control-group">
+                    <label for="freqInput">Frekuensi Tengah (MHz)</label>
+                    <div class="freq-input-container">
+                        <button id="freqDownBtn" class="btn btn-secondary" title="Turunkan frekuensi">-</button>
+                        <input type="number" id="freqInput" value="100.0" step="0.1" min="24.0" max="1766.0" placeholder="100.0">
+                        <button id="freqUpBtn" class="btn btn-secondary" title="Naikkan frekuensi">+</button>
+                    </div>
+                    <div class="quick-freqs">
+                        <button class="btn btn-chip" data-freq="88.0">FM 88.0</button>
+                        <button class="btn btn-chip" data-freq="100.2">FM 100.2</button>
+                        <button class="btn btn-chip" data-freq="107.5">FM 107.5</button>
+                        <button class="btn btn-chip" data-freq="144.0">VHF HARI 144.0</button>
+                    </div>
+                </div>
+
+                <!-- Mode Control -->
+                <div class="control-group">
+                    <label>Mode Operasi</label>
+                    <div class="toggle-container">
+                        <input type="radio" id="modeSim" name="sdrMode" value="simulation" checked>
+                        <label for="modeSim" class="toggle-label btn">Simulasi</label>
+                        
+                        <input type="radio" id="modeHw" name="sdrMode" value="hardware">
+                        <label for="modeHw" class="toggle-label btn">RTL-SDR Fisik</label>
+                    </div>
+                </div>
+
+                <!-- FFT Size -->
+                <div class="control-group">
+                    <label for="fftSelect">Resolusi Spektrum (FFT)</label>
+                    <select id="fftSelect" class="styled-select">
+                        <option value="256">256 (Cepat)</option>
+                        <option value="512" selected>512 (Sedang)</option>
+                        <option value="1024">1024 (Detail)</option>
+                        <option value="2048">2048 (Sangat Detail)</option>
+                    </select>
+                </div>
+
+                <!-- Visual Customizer -->
+                <div class="control-group">
+                    <h3>Visualisasi</h3>
+                    <label for="waterfallSpeed">Kecepatan Waterfall</label>
+                    <input type="range" id="waterfallSpeed" min="1" max="5" value="2" class="styled-slider">
+                    
+                    <label for="waterfallTheme">Skema Warna Waterfall</label>
+                    <select id="waterfallTheme" class="styled-select">
+                        <option value="rainbow">Rainbow (Classic)</option>
+                        <option value="plasma">Plasma (Neon Pink/Blue)</option>
+                        <option value="magma">Magma (Fire & Lava)</option>
+                        <option value="monochrome">Green Phosphor</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Visualization Area -->
+            <section class="display-panel">
+                <!-- RF Spectrum Chart Card -->
+                <div class="card panel-glass">
+                    <div class="card-header">
+                        <h3>Analisis Frekuensi Spektrum</h3>
+                        <span class="live-tag">LIVE</span>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="spectrumCanvas" width="1024" height="280"></canvas>
+                        <!-- Grid overlay line markers will be drawn on canvas dynamically -->
+                    </div>
+                </div>
+
+                <!-- Waterfall Spectrogram Card -->
+                <div class="card panel-glass">
+                    <div class="card-header">
+                        <h3>Diagram Waterfall (Histori Spektrum)</h3>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="waterfallCanvas" width="1024" height="350"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer / Stats -->
+        <footer class="app-footer">
+            <p>Nexus SDR Web Viewer &copy; 2026. Berjalan di Browser.</p>
+            <div id="connectionStats" class="conn-stats">
+                FPS: <span id="fpsVal">0</span> | Mode: <span id="currentModeVal">N/A</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
